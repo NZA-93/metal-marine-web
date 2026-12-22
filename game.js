@@ -16,7 +16,7 @@ function unlockAudio() {
 	audio ??= new AudioContext();
 	if (audio.state === 'suspended') audio.resume();
 }
-window.addEventListener('pointerdown', unlockAudio, true);
+window.addEventListener('pointerup', unlockAudio, true);
 window.addEventListener('keydown', unlockAudio, true);
 
 function cue(start, end, duration, type = 'square') {
@@ -34,21 +34,31 @@ function cue(start, end, duration, type = 'square') {
 	osc.stop(now + duration);
 }
 
-function select(index) {
+function select(index, mission) {
 	if (index !== selected) cue(480, 720, .1);
 	selected = index;
 	cards.forEach((card, i) => card.ariaPressed = String(i === index));
-	$('#mission').textContent = [
-		'Reach them before the shadow does. Hold the rage for the xenos.',
-		'Extract the biologis team. Courage and honour.',
-		'Our mortals are in that jungle. Pull them out, then hunt.',
-		'Those humans are still breathing. We do not leave them.',
-	][index];
+	$('#mission').textContent = mission.replace(/^Dhul'gath\. /, '');
 }
+
+// Godot listens on the canvas. Once focus enters a modal (or another tab)
+// it won't see keyup events, so release held keys before moving focus.
+const heldKeys = new Map();
+window.addEventListener('keydown', event => {
+	if (event.repeat) return;
+	if (event.target === canvas || (dialog.open && screenName() === 'game')) {
+		heldKeys.set(event.code, event);
+	}
+}, true);
+window.addEventListener('keyup', event => heldKeys.delete(event.code), true);
 
 function showGuide() {
 	if (dialog.open || screenName() === 'loading') return;
 	releasePad();
+	for (const event of heldKeys.values()) {
+		canvas.dispatchEvent(new KeyboardEvent('keyup', {code: event.code, key: event.key, bubbles: true}));
+	}
+	heldKeys.clear();
 	marine.command('pause', true);
 	const playing = screenName() === 'game';
 	$('#heading').textContent = playing ? 'Paused' : 'Controls';
@@ -61,6 +71,13 @@ function resume() {
 	dialog.close();
 	canvas.focus();
 	marine.command('pause', false);
+	// Allow lining up a direction before resuming, without replaying
+	// one-shot actions or the key used to dismiss the dialog.
+	for (const {code, key} of heldKeys.values()) {
+		if (/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(code)) {
+			canvas.dispatchEvent(new KeyboardEvent('keydown', {code, key, bubbles: true}));
+		}
+	}
 }
 
 const messages = {
@@ -76,11 +93,12 @@ const messages = {
 // controller input, automatic retries and returning from a cleared stage.
 window.marine = {
 	select,
-	scene(name, index) {
+	scene(name, index, mission) {
 		releasePad();
 		$('#notice').textContent = '';
 		document.body.dataset.screen = name;
-		select(index);
+		if (name === 'menu') select(index, mission);
+		$('#chapterName').textContent = cards[index].textContent;
 		if (name === 'game') cue(120, 600, .45);
 		canvas.focus();
 	},
@@ -106,7 +124,6 @@ window.marine = {
 cards.forEach((card, index) => {
 	card.onclick = () => {
 		marine.command('chapter', index);
-		select(index);
 		canvas.focus();
 	};
 });
@@ -124,13 +141,14 @@ $('#leave').onclick = () => {
 	dialog.close();
 	marine.command('menu');
 };
-$('#sound').onclick = event => {
-	const button = event.currentTarget;
-	button.ariaPressed = String(button.ariaPressed !== 'true');
+function toggleSound() {
+	$('#sound').ariaPressed = String($('#sound').ariaPressed !== 'true');
+	$('#audio').checked = $('#sound').ariaPressed === 'true';
 	unlockAudio();
 	cue(360, 720, .2);
-	canvas.focus();
-};
+	if (!dialog.open) canvas.focus();
+}
+$('#sound').onclick = $('#audio').onchange = toggleSound;
 $('#full').hidden = !document.fullscreenEnabled;
 $('#full').onclick = async () => {
 	if (document.fullscreenElement) await document.exitFullscreen();
@@ -148,6 +166,7 @@ window.addEventListener('keydown', event => {
 }, true);
 function autoPause() {
 	if (screenName() === 'game' && !dialog.open) showGuide();
+	heldKeys.clear();
 }
 window.addEventListener('blur', autoPause);
 document.addEventListener('visibilitychange', () => {
@@ -227,6 +246,7 @@ async function start() {
 		engine.preloadFile('dusk.png', '/dusk.png'),
 	]);
 	await engine.startGame();
+	if (!marine.command) throw new Error('The web controls could not start. Reload the mission.');
 }
 start().catch(error => {
 	console.error(error);

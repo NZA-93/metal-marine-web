@@ -45,6 +45,10 @@
 		</section>
 		<footer><kbd>←</kbd><kbd>→</kbd> Select <kbd>Enter</kbd> Deploy <kbd>Esc</kbd> Pause</footer>
 	</main>
+	<div id="portrait">
+		<img src="title.png" alt="Metal Marine">
+		<span id="chapterName"></span> // Dhul'gath
+	</div>
 	<div id="stage">
 		<canvas id="canvas" width="640" height="448" tabindex="0" aria-label="Metal Marine game"></canvas>
 		<output id="notice" aria-live="polite"></output>
@@ -54,7 +58,7 @@
 	</button>
 	<div id="pad">
 		<div id="stick" aria-label="Slide to move and aim">
-			<i>▲</i><i>▶</i><i>▼</i><i>◀</i><div></div>
+			<i>▲</i><i>▲</i><i>▲</i><i>▲</i><div></div>
 		</div>
 		<div id="actions">
 			<button data-action="grenade">Frag</button>
@@ -75,8 +79,9 @@
 			<dt>Pause</dt><dd>Esc &nbsp; / &nbsp; P</dd>
 		</dl>
 		<p>Move and aim up together for diagonal fire. Aim down in midair to shoot below you.</p>
-		<p>FRAG means a grenade is ready. HB shows heavy bolter ammo. If you fall, you redeploy at the last checkpoint.</p>
+		<p>FRAG means a grenade is ready. HB shows heavy bolter ammo, SH the shroud timer. If you fall, you redeploy at the last checkpoint.</p>
 		<label><input type="checkbox" id="touch"> On-screen controls</label>
+		<label><input type="checkbox" id="audio" checked> Sound</label>
 		<button class="primary" id="resume" autofocus>Resume</button>
 		<button id="leave">Return to chapters</button>
 	</dialog>

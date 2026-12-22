@@ -31,7 +31,7 @@ button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 button:hover { color: var(--gold); }
 svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: middle; }
 header svg, .primary svg { fill: currentColor; stroke: none; }
-[hidden], #muted, [aria-pressed=false] #waves,
+[hidden], #portrait, #muted, [aria-pressed=false] #waves,
 body:not([data-screen=game]) :is(#pause, #pad),
 body:not([data-screen=menu]) :is(#menu, footer),
 body:not([data-screen=loading]) #load,
@@ -220,7 +220,8 @@ dd { text-align: right; margin: 0; color: var(--gold); }
 dialog p { font: 15px/1.4 system-ui; color: #cad7dd; text-align: left; }
 input { accent-color: var(--gold); }
 dialog .primary { font-size: 19px; margin-top: 18px; width: 85%; }
-#leave { margin-top: 24px; font-size: 14px; }
+#leave { display: block; margin: 24px auto 0; font-size: 14px; }
+#leave[hidden] { display: none; }
 #pad {
 	--size: min(41vw, 39dvh, 184px);
 	display: none;
@@ -242,7 +243,32 @@ dialog .primary { font-size: 19px; margin-top: 18px; width: 85%; }
 #actions [data-action=fire] { background: #b54122dc; }
 #actions button.active { background: var(--gold); color: #07111e; }
 @media (orientation: portrait) {
-	.touch #stage { bottom: 32dvh; }
+	.touch[data-screen=game] {
+		background: linear-gradient(#08101a44, #050910ee 70%), url(dusk.png) center / cover;
+		min-height: 100dvh;
+	}
+	.touch #stage { bottom: 24dvh; box-shadow: 0 0 0 3px #586578, 0 6px 20px #020611; }
+	.touch #pad { bottom: max(8dvh, env(safe-area-inset-bottom)); }
+}
+@media (max-aspect-ratio: 2/3) {
+	.touch[data-screen=game] #portrait {
+		display: block;
+		position: fixed;
+		top: 5dvh;
+		width: 100%;
+		text-align: center;
+		text-transform: uppercase;
+		letter-spacing: .08em;
+		font-size: 13px;
+		text-shadow: 1px 2px 2px #050910;
+	}
+	#portrait img { display: block; margin: 0 auto 1dvh; width: min(62vw, 29dvh); }
+	#chapterName { color: var(--gold); }
+}
+@media (orientation: landscape) {
+	.touch #pad { --size: clamp(108px, 50vw - 71.43dvh - var(--edge) - 4px, 174px); }
+	.touch #stage { width: min(1000dvh / 7, 100vw - 224px - 2 * var(--edge)); }
+	#actions button { font-size: clamp(10px, 1.4vw, 14px); }
 }
 @media (max-width: 640px) and (orientation: portrait) {
 	header { font-size: 11px; gap: 5px; }
@@ -274,5 +300,5 @@ dialog .primary { font-size: 19px; margin-top: 18px; width: 85%; }
 	dl { float: left; width: 45%; margin-right: 5%; font-size: 14px; }
 	dialog p { font-size: 13px; margin: 10px 0; }
 	dialog .primary { display: inline-block; width: 36%; font-size: 15px; }
-	#leave { display: block; margin: 18px auto 0; }
+	#leave { margin-top: 18px; }
 }
